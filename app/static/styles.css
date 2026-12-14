@@ -1,7 +1,7 @@
 :root {
   color-scheme: dark;
-  --bg: #10151c;
-  --panel: #17202b;
+  --bg: #121716;
+  --panel: #1b2222;
   --panel-2: #202b38;
   --text: #f5f7fb;
   --muted: #a8b3c2;
@@ -9,8 +9,71 @@
   --accent: #f2c94c;
   --accent-2: #32d583;
   --danger: #ff6b6b;
-  --blue: #2457c5;
+  --blue: #244ea6;
   --presentation-scale: 1;
+}
+
+:focus-visible { outline: 3px solid #82dcd3; outline-offset: 2px; }
+:where(h1, h2, summary, .student-clue, .final-submission) { overflow-wrap: anywhere; }
+.topbar > div:first-child { flex: 1; min-width: 0; }
+.board-heading, .student-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-block: 14px;
+}
+.board-heading h2 { margin: 0; font-size: 18px; }
+.setup-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6rem;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.setup-fields label, .team-name-fields label { display: grid; gap: 5px; }
+.disclosure { border-block-start: 1px solid var(--line); margin-top: 12px; padding-top: 8px; }
+#game-setup { border-width: 0 0 1px; border-style: solid; padding: 0 0 10px; margin: 0; }
+summary { cursor: pointer; font-weight: 700; padding-block: 8px; }
+details[open] > summary { margin-bottom: 6px; }
+.control-panel #final-controls { order: -1; }
+.awaiting-room .control-panel,
+.awaiting-room .board-heading,
+.awaiting-room #presentation-link,
+.awaiting-room .session-pill,
+.teacher-final .board-heading,
+.teacher-final #board { display: none; }
+body.teacher-final .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0,1fr); }
+.teacher-final .control-panel { width: min(100%, 900px); margin-inline: auto; }
+.teacher-final .board-panel { padding-block: 0; }
+.control-panel section:has(> details) { padding-block: 6px; }
+.layout .board-panel { background: transparent; border: 0; min-width: 0; }
+.board .category-header, .board .clue-button { min-width: 0; overflow-wrap: anywhere; }
+.board .category-header { font-size: 14px; }
+#score-correct { background: #8de3b4; }
+.student-tools { border-top: 1px solid var(--line); margin-top: 12px; padding-bottom: 0; }
+.student-shell .disclosure { text-align: left; }
+.student-shell .buzz-button { height: 96px; border-radius: 8px; background: #f2c94c; color: #231e10; box-shadow: 0 5px 0 #92711b; }
+.student-shell .buzz-button:disabled { background: var(--panel-2); color: var(--muted); box-shadow: none; }
+.buzzer-card:has(.student-final:not(.hidden)) :is(.student-standings, #student-clue) { display: none; }
+.join-card { border-top: 4px solid var(--accent); }
+.join-card .error-text:empty { display: none; }
+.presentation-final .presentation-clue { display: none; }
+.presentation-final .winner-reveal { order: -1; }
+.presentation-shell .presentation-footer:has(#board-clue.hidden) { grid-template-columns: 1fr; }
+.presentation-shell .presentation-scoreboard { background: transparent; border: 0; }
+.presentation-shell .presentation-scoreboard-header { flex-wrap: wrap; }
+.presentation-shell .presentation-score-row { grid-template-columns: auto minmax(0,1fr); }
+.presentation-score-row em { grid-column: 2; font-variant-numeric: tabular-nums; }
+.presentation-clue { min-width: 0; overflow-x: auto; }
+@media (max-width: 600px) {
+  body .topbar { flex-wrap: wrap; padding: 12px; gap: 8px; }
+  .topbar > div:first-child { flex-basis: 100%; }
+  body .layout { padding: 10px; grid-template-columns: minmax(0,1fr); }
+  .layout .board-panel { padding: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
 * {

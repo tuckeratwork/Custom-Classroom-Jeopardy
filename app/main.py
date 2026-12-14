@@ -270,6 +270,8 @@ async def join(payload: JoinRequest) -> dict:
                 payload.team_name,
                 payload.student_name,
                 payload.participant_id,
+                fresh_join=not payload.claim_legacy,
+                claim_legacy=payload.claim_legacy,
             ),
         )
     except KeyError as exc:
@@ -290,9 +292,10 @@ async def join(payload: JoinRequest) -> dict:
     for changed_session_code in changed_session_codes:
         await broadcast_state(changed_session_code)
     await broadcast_state(state.session_code)
+    membership = participant_membership(state, payload.participant_id) if payload.participant_id else None
     return {
         "team_name": payload.team_name,
-        "student_name": payload.student_name,
+        "student_name": membership[1] if membership else payload.student_name,
         "state": public_state(state),
     }
 

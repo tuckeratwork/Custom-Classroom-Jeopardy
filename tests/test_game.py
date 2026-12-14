@@ -427,10 +427,12 @@ def test_browser_rejoin_moves_membership_without_leaving_stale_student() -> None
     assert blue.student_ids["Alice"] == "browser-1"
 
 
-def test_replaced_browser_cannot_buzz_as_current_student() -> None:
+def test_taken_name_rejected_except_for_returning_participant() -> None:
     state = make_state("DEVICE2")
     join_team(state, "Red Team", "Alice", "browser-1")
-    join_team(state, "Red Team", "Alice", "browser-2")
+    with pytest.raises(GameError, match="already taken"):
+        join_team(state, "Red Team", " alice ", "browser-2")
+    join_team(state, "Red Team", "Alice", "browser-1")
     clue = next(
         clue
         for category in state.categories
@@ -439,10 +441,17 @@ def test_replaced_browser_cannot_buzz_as_current_student() -> None:
     )
     select_clue(state, clue.id)
 
+    assert state.teams[0].students == ["Alice"]
+    join_team(state, "Red Team", "Alex", "browser-2")
     with pytest.raises(GameError, match="no longer active"):
-        buzz(state, "Red Team", "Alice", "browser-1")
-    buzz(state, "Red Team", "Alice", "browser-2")
-    assert state.buzz_winner_student == "Alice"
+        buzz(state, "Red Team", "Alice", "browser-2")
+    buzz(state, "Red Team", "Alice", "browser-1")
+    score_current_clue(state, correct=True)
+    next_clue = next(c for category in state.categories for c in category.clues
+                     if not c.is_daily_double and c.id != clue.id)
+    select_clue(state, next_clue.id)
+    buzz(state, "Red Team", "Alex", "browser-2")
+    assert state.buzz_winner_student == "Alex"
 
 
 def test_remove_participant_clears_active_buzz_and_rotation_membership() -> None:

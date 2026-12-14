@@ -106,6 +106,28 @@ def test_start_join_select_buzz_score_flow(tmp_path, monkeypatch) -> None:
     asyncio.run(scenario())
 
 
+def test_join_denies_taken_room_name(tmp_path, monkeypatch) -> None:
+    use_test_store(tmp_path, monkeypatch)
+
+    async def scenario():
+        async with AsyncClient(transport=ASGITransport(app=main.app), base_url="http://test") as client:
+            game = await client.post("/api/game/start", auth=AUTH,
+                                     json={"config_path": GAME_PATH, "team_names": TEAM_NAMES})
+            join = {"session_code": game.json()["session_code"], "team_name": TEAM_NAMES[0],
+                    "student_name": "Alice", "participant_id": "first-browser"}
+            assert (await client.post("/api/join", json=join)).status_code == 200
+            for team, browser in [(TEAM_NAMES[1], "second-browser"), (TEAM_NAMES[0], "first-browser"),
+                                  (TEAM_NAMES[0], None)]:
+                duplicate = dict(join, student_name=" ALICE ", team_name=team, participant_id=browser)
+                result = await client.post("/api/join", json=duplicate)
+                assert result.status_code == 400
+                assert "already taken" in result.json()["detail"]
+            assert (await client.post("/api/join", json=dict(join, student_name="Alex",
+                    participant_id="second-browser"))).status_code == 200
+
+    asyncio.run(scenario())
+
+
 def test_student_state_hides_answers(tmp_path, monkeypatch) -> None:
     use_test_store(tmp_path, monkeypatch)
 

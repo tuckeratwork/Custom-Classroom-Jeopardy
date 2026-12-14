@@ -342,11 +342,24 @@ def join_team(
     team_name: str,
     student_name: str = "",
     participant_id: Optional[str] = None,
+    *,
+    fresh_join: bool = False,
+    claim_legacy: bool = False,
 ) -> GameState:
     team = find_team(state, team_name)
     student = normalize_student_name(student_name)
     participant = (participant_id or "").strip() or None
     membership = participant_membership(state, participant) if participant else None
+    owner = student_participant_id(team, student)
+    if claim_legacy and (not participant or owner or not contains_student(team.students, student)):
+        raise GameError("This roster entry cannot be restored.")
+    for roster in state.teams:
+        if contains_student(roster.students, student) and (fresh_join or (
+            roster is not team and membership != (roster.name, student)
+        )):
+            raise GameError("That username is already taken in this game. Please choose another.")
+    if owner and owner != participant:
+        raise GameError("That username is already taken on this team. Please choose another.")
     same_membership = bool(
         membership
         and membership[0].lower() == team.name.lower()

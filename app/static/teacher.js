@@ -186,6 +186,15 @@ function render() {
   if (!state) {
     return;
   }
+  if ($("game-setup").dataset.session !== state.session_code) {
+    $("game-setup").open = false;
+    $("game-setup").dataset.session = state.session_code;
+  }
+  const finalActive = state.final.phase !== "pending";
+  document.body.classList.remove("awaiting-room");
+  document.body.classList.toggle("teacher-final", finalActive);
+  $("final-controls").classList.toggle("hidden", !finalActive);
+  $("live-controls").classList.toggle("hidden", finalActive);
   $("game-title").textContent = state.title;
   $("session-code").textContent = state.session_code;
   $("presentation-link").href = `/board?session=${encodeURIComponent(state.session_code)}`;
@@ -245,7 +254,7 @@ async function loadGameConfigs() {
 function renderBoard() {
   const board = $("board");
   const columns = state.categories.length;
-  board.style.gridTemplateColumns = `repeat(${columns}, minmax(140px, 1fr))`;
+  board.style.gridTemplateColumns = `repeat(${columns}, minmax(5rem, 1fr))`;
   board.innerHTML = "";
 
   state.categories.forEach((category) => {
@@ -266,7 +275,8 @@ function renderBoard() {
         button.textContent = "";
       } else {
         button.textContent = clue.revealed ? "" : `$${clue.value}`;
-        button.disabled = clue.revealed;
+        button.disabled = clue.revealed || state.phase !== "board";
+        button.setAttribute("aria-label", `${category.name}, $${clue.value}${clue.revealed ? ", played" : ""}`);
         button.classList.toggle("revealed", clue.revealed);
         button.classList.toggle("active", state.current_clue_id === clue.id);
         button.addEventListener("click", () => selectClue(clue.id));
@@ -488,6 +498,9 @@ function wagerLimitForTeam(teamName) {
 function renderControls() {
   const clue = findCurrentClue();
   const current = $("current-clue");
+  for (const id of ["score-correct", "score-wrong", "continue-clue", "random-buzz", "reset-buzzer"]) {
+    $(id).disabled = !clue;
+  }
   const dailyControls = $("daily-double-controls");
   const lastBuzz = state.last_buzz_student && state.last_buzz_team
     ? `Last buzz: ${state.last_buzz_student} from ${state.last_buzz_team}`

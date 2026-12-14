@@ -4,17 +4,17 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Jeopardy Buzzer</title>
-    <link rel="stylesheet" href="/static/styles.css?v=20260817-buzzrules1">
+    <link rel="stylesheet" href="/static/styles.css?v=classroom2">
   </head>
   <body data-role="student">
     <main class="student-shell">
       <div id="reaction-stream-left" class="reaction-stream reaction-stream-left" aria-hidden="true"></div>
       <div id="reaction-stream-right" class="reaction-stream reaction-stream-right" aria-hidden="true"></div>
       <section id="join-card" class="join-card">
-        <p class="eyebrow">Student buzzer</p>
+        <p class="eyebrow">Classroom Jeopardy</p>
         <h1>Join the game</h1>
         <label for="join-code">Session code</label>
-        <input id="join-code" autocomplete="off" maxlength="8">
+        <input id="join-code" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="8">
         <label for="team-name">Team name</label>
         <select id="team-name"></select>
         <label for="student-name">Your name</label>
@@ -25,7 +25,6 @@
 
       <section id="buzzer-card" class="buzzer-card hidden">
         <p class="eyebrow" id="student-session"></p>
-        <label class="audio-toggle student-audio-toggle"><input id="mute-music" type="checkbox"> Mute music</label>
         <h1 id="student-team"></h1>
         <div id="student-move-notice" class="notice-text hidden" aria-live="polite"></div>
         <div id="responder-banner" class="responder-banner hidden">You are up</div>
@@ -34,18 +33,21 @@
         <div id="buzzer-opening" class="buzzer-opening hidden" aria-live="polite"></div>
         <button id="buzz-button" class="buzz-button">BUZZ</button>
         <div id="buzz-timer" class="buzz-timer hidden">10</div>
-        <p id="student-status" class="student-status"></p>
+        <p id="student-status" class="student-status" role="status"></p>
         <div id="remaining-teammates" class="remaining-teammates hidden"></div>
         <div id="reaction-controls" class="reaction-controls hidden"></div>
         <section id="student-final" class="student-final hidden">
-          <div id="final-leaderboard" class="final-leaderboard"></div>
           <div id="final-action" class="final-action"></div>
+          <details class="disclosure"><summary>Standings</summary><div id="final-leaderboard" class="final-leaderboard"></div></details>
         </section>
-        <button id="change-game" class="secondary change-game">Change game</button>
-        <div id="student-scores" class="scores"></div>
+        <details class="disclosure student-standings"><summary>Team scores</summary><div id="student-scores" class="scores"></div></details>
+        <div class="student-tools">
+          <label class="audio-toggle"><input id="mute-music" type="checkbox"> Mute music</label>
+          <button id="change-game" class="secondary">Change game</button>
+        </div>
       </section>
     </main>
 
-    <script src="/static/student.js?v=20261027-finalautosubmit1"></script>
+    <script src="/static/student.js?v=room-usernames"></script>
   </body>
 </html>

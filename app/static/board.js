@@ -301,6 +301,8 @@ function renderGameBoard() {
 function renderClue() {
   const clue = currentClue();
   const board = $("board-clue");
+  document.body.classList.toggle("presentation-final", state.final.phase !== "pending");
+  board.classList.toggle("hidden", !clue && !state.last_completed_clue_id && state.final.phase === "pending");
   if (state.final?.phase && state.final.phase !== "pending") {
     document.body.classList.remove("presentation-question-active");
     board.classList.add("presentation-clue-card-open");

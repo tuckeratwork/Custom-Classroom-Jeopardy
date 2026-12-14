@@ -174,6 +174,7 @@ class StartGameRequest(BaseModel):
 
 
 class JoinRequest(BaseModel):
+    claim_legacy: bool = False
     session_code: str
     team_name: str
     student_name: str = Field(default="", max_length=80)

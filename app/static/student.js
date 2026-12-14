@@ -347,6 +347,7 @@ async function claimLegacyMembership() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
+        claim_legacy: true,
         session_code: sessionCode,
         team_name: teamName,
         student_name: studentName,
@@ -1247,6 +1248,7 @@ $("join-game").addEventListener("click", async () => {
     $("join-error").textContent = data.detail || "Unable to join.";
     return;
   }
+  studentName = data.student_name;
   localStorage.setItem("jeopardy_session", sessionCode);
   localStorage.setItem("jeopardy_team", teamName);
   localStorage.setItem("jeopardy_student", studentName);
